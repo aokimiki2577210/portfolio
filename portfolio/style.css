@@ -1,0 +1,838 @@
+/* ==== フォント読み込み (Noto Sans JP / Josefin Sans / Shippori Mincho) ==== */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Noto+Sans+JP:wght@400;600&display=swap');
+
+
+/* ==== カラーパレット・共通トークン ==== */
+:root{
+  --rose:  #D9B4BB;
+  --mauve: #A6808E;
+  --ivory: #F2EDE4;
+  --sand:  #D9D1C7;
+  --taupe: #8C7B77;
+
+  /* 読みやすい最終テキスト色として濃いめに */
+  --text: #6b5b58;
+
+  --bg:   var(--ivory);
+  --card-bg: #fff;
+  --shadow: 0 10px 28px rgba(140,123,119,.12);
+  --radius: 16px;
+  --radius-lg: 22px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+
+/* ==== 背景レイヤー（固定のグラデ＋波形） ==== */
+#bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#bg-layer .bg-current,
+#bg-layer .bg-next {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(180deg, #F2EDE4 0%, #FFFFFF 100%);
+  will-change: opacity;
+}
+
+#bg-layer .bg-current { opacity: 1; }
+#bg-layer .bg-next    { opacity: 0; }
+
+#bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 70% 40%,
+    rgba(217,180,187,0.25),
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 1s ease;
+}
+
+/* 下部に置く波形 */
+#bg-waves {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 35vh;
+  z-index: 2;
+  pointer-events: none;
+}
+#bg-waves path {
+  fill: rgba(217, 180, 187, 0.25);
+  stroke: none;
+}
+
+
+/* ==== 基本リセット・本文共通 ==== */
+*{
+  box-sizing: content-box;
+}
+html{
+  scroll-behavior:smooth;
+}
+body{
+  margin:0;
+  line-height:1.9;
+  color:var(--text);
+  letter-spacing:.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-family:'Noto Sans JP', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  background: linear-gradient(180deg, var(--bg), #fff 40%);
+}
+img{
+  max-width:100%;
+  display:block;
+}
+a{
+  color:inherit;
+  text-decoration:none;
+}
+.center{
+  text-align:center;
+}
+
+
+/* ==== ナビゲーションバー ==== */
+.nav-wrap{
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  transition:
+    box-shadow .3s var(--ease),
+    background-color .3s var(--ease);
+  background-color: transparent; /* 初期は透過ぎみ */
+  border-bottom:1px solid color-mix(in oklab, var(--sand) 60%, transparent);
+}
+
+nav{
+  max-width:1080px;
+  margin:0 auto;
+  padding:14px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+/* 左上のサイト名（Home） */
+.brand{
+  font-family: 'Josefin Sans', 'Noto Sans JP', sans-serif;
+  font-weight:900;
+  letter-spacing:.08em;
+  color:var(--mauve);
+}
+
+/* 右側メニュー */
+.nav-list{
+  display:flex;
+  gap:22px;
+}
+.nav-list a {
+  position: relative;
+  padding: 6px 2px;
+  font-family: 'Josefin Sans', 'Noto Sans JP', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-size: 1.05rem;
+  color: color-mix(in oklab, var(--taupe) 70%, black);
+  transition: color .3s var(--ease);
+}
+.nav-list a:hover {
+  color: var(--mauve);
+}
+/* 下線アニメ */
+.nav-list a::after{
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:0;
+  height:2px;
+  width:100%;
+  background: linear-gradient(90deg, var(--rose), var(--mauve));
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .35s var(--ease);
+  border-radius:2px;
+}
+.nav-list a:hover::after{
+  transform:scaleX(1);
+}
+
+/* Contactだけ pill っぽいボタン化 */
+.nav-list .contact-pill{
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    #fff,
+    color-mix(in oklab, #fff 80%, var(--ivory))
+  );
+  box-shadow:
+    0 6px 14px rgba(0,0,0,.06),
+    inset 0 0 0 1px rgba(0,0,0,.04);
+  letter-spacing: .18em;
+}
+.nav-list .contact-pill::after{
+  display:none; /* 下線エフェクト消し */
+}
+
+/* スクロール後に付与する予定の状態（main.jsが付ける想定） */
+.nav-wrap.is-stuck {
+  background-color: rgba(255,255,255,0.7);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(140,123,119,.15);
+}
+
+/* 以前の実装用に残す（推測です）。
+   is-compact も影を付けたい場合に使える */
+.nav-wrap.is-compact{
+  box-shadow:var(--shadow);
+}
+
+
+/* ==== ヒーロー（トップの大きな見出しエリア） ==== */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  background: var(--ivory); /* 下地。後で header.hero で上書き */
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 5%;
+  overflow: hidden;
+}
+
+.hero.halo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(217, 180, 187, 0.3),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4rem;
+  flex-direction: column; /* スマホ前提で縦並びから入る */
+  text-align: center;
+}
+
+/* ロゴ画像（右側に大きく見せたいもの） */
+.hero-logo {
+  position: relative;
+  z-index: 0;
+  margin-top: 2rem;
+}
+.hero-logo img {
+  width: 65vw;
+  max-width: none;
+  height: auto;
+  opacity: 0.9;
+  filter: brightness(105%);
+}
+
+/* キャッチコピーの文章部分 */
+.hero-copy {
+  flex: 1;
+  z-index: 2;
+  color: var(--taupe);
+  font-family: 'Shippori Mincho', serif;
+  line-height: 1.8;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.hero-copy .line {
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: color-mix(in oklab, var(--taupe) 85%, #000);
+}
+/* 1行目と2行目の間隔 */
+.hero-copy .line-2 {
+  margin-top: 50px;
+}
+
+/* PC幅ではロゴを右に大きく固定して、テキストを左に置く */
+@media (min-width: 769px) {
+  .hero-container {
+    flex-direction: row;
+    text-align: left;
+  }
+  .hero-logo {
+    position: absolute;
+    right: 10%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-top: 0;
+  }
+  .hero-logo img {
+    width: 100vh; /* 画面の高さ基準で大きく */
+  }
+  .hero-copy {
+    margin: 0;
+    max-width: 50%;
+    position: relative;
+    z-index: 2;
+  }
+}
+
+
+/* header.hero: 背景のグラデと下端ぼかし */
+header.hero {
+  position: relative;
+  min-height: 100vh;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--sand) 86%, white),
+    color-mix(in oklab, var(--ivory) 85%, white)
+  );
+  overflow: hidden;
+}
+header.hero::after {
+  content: "";
+  position: absolute;
+  bottom: -30px;
+  left: 0;
+  width: 100%;
+  height: 120px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.7) 40%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  filter: blur(40px);
+  opacity: 0.8;
+}
+
+
+/* ==== レイアウト・セクション見出し ==== */
+
+main{
+  max-width:1080px;
+  margin:0 auto;
+  padding:24px 20px 96px;
+}
+
+section{
+  margin-top:64px;
+}
+
+.section-title{
+  text-align:center;
+  font-size:clamp(20px,3.6vw,28px);
+  margin-bottom:22px;
+  position: relative;
+  padding: 6px 2px;
+  font-family: 'Josefin Sans', 'Noto Sans JP', sans-serif;
+  font-weight:600;
+  letter-spacing:.06em;
+  color: color-mix(in oklab, var(--taupe) 70%, black);
+  transition: color .3s var(--ease);
+}
+
+.section-desc{
+  text-align:center;
+  color: color-mix(in oklab, var(--taupe) 70%, black);
+  max-width:760px;
+  margin:0 auto 28px;
+}
+
+
+/* ==== About セクション ==== */
+
+#about {
+  text-align: center;
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+#about p {
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.9;
+}
+
+.about-card {
+  max-width: 560px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 40px rgba(140,123,119,.12);
+  border: 1px solid color-mix(in oklab, var(--sand) 40%, transparent);
+  padding: 2rem 2rem 2.5rem;
+  text-align: left;
+  color: var(--taupe);
+  line-height: 1.9;
+  letter-spacing: 0.05em;
+  background-image:
+    radial-gradient(circle at 90% 10%, rgba(217,180,187,.15) 0%, transparent 70%);
+  background-blend-mode: screen;
+}
+
+.about-name {
+  font-family: 'Shippori Mincho', serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: color-mix(in oklab, var(--taupe) 80%, black);
+  margin-top: 0;
+  margin-bottom: .5rem;
+  text-align: center;
+  letter-spacing: .08em;
+  position: relative;
+  padding-bottom: .6rem;
+}
+.about-name::after {
+  content: "";
+  display: block;
+  width: 60%;
+  margin: 0.6rem auto 0;
+  border-bottom: 1px dashed color-mix(in oklab, var(--mauve) 70%, #ccc);
+  opacity: 0.8;
+}
+
+.about-row {
+  font-family: 'Josefin Sans', 'Noto Sans JP', sans-serif;
+  font-size: 0.95rem;
+  margin: .5rem 0 0;
+  line-height: 1.8;
+  color: var(--taupe);
+  text-align: center;
+}
+.about-row + .about-row {
+  margin-top: 1rem;
+}
+
+
+/* ==== Skills セクション（円グラフ） ==== */
+
+/* 円グラフ全体のラッパ */
+.skill-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 50px;
+  margin-top: 40px;
+}
+
+/* 個々のスキルブロック */
+.skill {
+  position: relative;
+  width: 150px;
+  text-align: center;
+  font-family: 'Josefin Sans', 'Noto Sans JP', sans-serif;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  max-width: 19rem;
+}
+
+/* SVG円グラフ */
+.circle {
+  width: 140px;
+  height: 140px;
+  display: block;
+  margin-inline: auto;
+  transform: rotate(-90deg); /* 0%開始位置を上に */
+}
+.circle .bg {
+  fill: none;
+  stroke: var(--sand);
+  stroke-width: 12;
+  opacity: 0.25;
+}
+.circle .progress {
+  fill: none;
+  stroke: var(--mauve);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 339.292;   /* 円周長 */
+  stroke-dashoffset: 339.292;  /* 初期は0%状態 */
+}
+
+/* 中央に表示する「80%」などの数値 */
+.percent-text {
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  fill: #8C7B77;
+  text-anchor: middle;
+  dominant-baseline: central;
+
+  /* 円自体を-90度回しているので、文字だけ元の向きに戻す */
+  transform: rotate(90deg);
+  transform-origin: 60px 60px;
+}
+
+/* スキル名 */
+.skill-name {
+  margin-top: .25rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--taupe);
+  font-family: "Noto Sans JP", sans-serif;
+}
+
+/* 箇条書きの説明 */
+.skill-notes {
+  margin: .25rem auto 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+  font-size: .98rem;
+  line-height: 1.75;
+  text-align: left;
+  word-break: break-word;
+  color: var(--taupe);
+  max-width: 14rem;
+}
+.skill-notes li {
+  list-style: disc;
+}
+
+/* スクロールで表示されたときに円弧を描く想定 */
+.skill.visible .progress {
+  animation: draw 1.6s ease-out forwards;
+}
+@keyframes draw {
+  from { stroke-dashoffset: 339.292; }
+  to   { stroke-dashoffset: var(--offset); }
+}
+
+/* スマホで間隔を少し詰める */
+@media (max-width: 768px) {
+  .skill-container {
+    gap: 30px;
+  }
+}
+/* スマホで文字少し小さく */
+@media (max-width: 640px){
+  .percent-text{ font-size: 1.1rem; }
+  .skill-notes{ font-size: .96rem; }
+}
+
+
+/* ==== Certifications セクション ==== */
+
+/* セクション上下の余白 */
+#certs {
+  padding-top: 64px;
+  padding-bottom: 96px;
+}
+
+.cert-inner{
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+/* 2列グリッドでカード並べる */
+.cert-grid{
+  display:grid;
+  grid-template-columns: repeat(2, minmax(260px,1fr));
+  gap:24px;
+  justify-content:center;
+}
+@media (max-width: 860px){
+  .cert-grid{
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+/* 資格カード */
+.cert-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  border: 1px solid color-mix(in oklab, var(--sand) 30%, transparent);
+  padding: 22px 22px 18px;
+  text-align: left;
+  transform: translateY(0);
+  opacity: 1;
+  transition:
+    transform .6s var(--ease),
+    opacity .6s var(--ease),
+    box-shadow .25s var(--ease);
+}
+.cert-card:hover{
+  box-shadow: 0 14px 36px rgba(140,123,119,.18);
+}
+
+/* IntersectionObserverなどで .show を付けた後の最終状態 */
+.cert-card.show{
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* カード上部 */
+.cert-head{
+  margin-bottom: 12px;
+}
+.cert-head h3{
+  margin: 6px 0 2px;
+  font-size: clamp(18px, 2.2vw, 22px);
+  color: var(--taupe);
+  letter-spacing:.02em;
+  font-weight:600;
+}
+.issuer{
+  margin:0;
+  color: color-mix(in oklab, var(--taupe) 70%, #666);
+  font-size:.95rem;
+}
+
+/* "certification"バッジ */
+.cert-badge{
+  display:inline-block;
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.06em;
+  color: var(--mauve);
+  background: color-mix(in oklab, var(--rose) 18%, #fff);
+  border:1px solid color-mix(in oklab, var(--mauve) 30%, #fff);
+  padding:6px 10px;
+  border-radius:999px;
+}
+
+/* 取得日などの2カラム情報 */
+.meta{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:10px 14px;
+  list-style:none;
+  padding:0;
+  margin:12px 0 12px;
+  font-size:.95rem;
+  color: color-mix(in oklab, var(--taupe) 75%, #777);
+}
+.meta li span{
+  display:inline-block;
+  min-width:64px;
+  font-weight:600;
+  color: var(--taupe);
+}
+@media (max-width: 480px){
+  .meta{
+    grid-template-columns: 1fr;
+  }
+}
+
+/* アニメ表示のための共通クラス */
+.reveal{
+  visibility:hidden;
+}
+.reveal.show{
+  visibility:visible;
+}
+.hidden{
+  visibility:hidden;
+}
+
+
+/* ==== Portfolio（作品紹介） ==== */
+
+.works .grid{
+  display:grid;
+  gap:28px;
+  grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+}
+
+/* 作品カード */
+.card {
+  background:var(--card-bg);
+  border:1px solid color-mix(in oklab, var(--sand) 70%, transparent);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  transform:translateY(0) scale(1);
+  opacity:1;
+  transition:
+    transform .6s var(--ease),
+    box-shadow .3s var(--ease),
+    opacity .6s var(--ease);
+}
+.card.is-visible{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.card:hover{
+  box-shadow:0 18px 40px rgba(166,128,142,.18);
+}
+
+.card img{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+  background:var(--sand);
+  transition:transform .8s var(--ease);
+}
+.card:hover img{
+  transform:scale(1.06);
+}
+
+.card h3{
+  margin:14px 16px 4px;
+  font-size:1.05rem;
+  color: var(--taupe);
+}
+.card p{
+  margin:0 16px 18px;
+  color: color-mix(in oklab, var(--taupe) 70%, black);
+  font-size:.95rem;
+}
+
+
+/* ==== 汎用ボタン（Contactのメールボタンなど） ==== */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 18px;
+  border-radius:999px;
+  font-weight:600;
+  letter-spacing:.03em;
+  background: linear-gradient(90deg, var(--rose), var(--mauve));
+  color:white;
+  border:none;
+  cursor:pointer;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+  box-shadow:0 10px 24px rgba(217, 180, 187, 0.979);
+}
+.btn:hover{
+  transform: translateY(-2px);
+  box-shadow:0 16px 30px rgba(166,128,142,.28);
+}
+
+
+/* ==== Portfolio モーダル ==== */
+
+.portfolio-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: none; /* is-open が付くと flex になる */
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1200;
+}
+
+.portfolio-modal-overlay.is-open {
+  display: flex;
+}
+
+.portfolio-modal {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+  padding: 18px 20px 22px;
+  max-width: min(900px, 92vw);
+  width: 100%;
+  position: relative;
+  color: var(--taupe);
+}
+
+.modal-title {
+  margin: 0 0 10px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  font-family: 'Josefin Sans', 'Noto Sans JP', sans-serif;
+  text-align: center;
+}
+
+.modal-img-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--sand);
+}
+
+#modalImage {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+.modal-count {
+  margin: 10px 0 0;
+  font-size: .9rem;
+  text-align: center;
+  color: color-mix(in oklab, var(--taupe) 70%, #666);
+}
+
+/* 閉じるボタン */
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: color-mix(in oklab, var(--taupe) 70%, #333);
+}
+
+/* 前/次ボタン */
+.modal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 8px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1.3rem;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.modal-nav.prev {
+  left: 10px;
+}
+.modal-nav.next {
+  right: 10px;
+}
+
+.modal-nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .portfolio-modal {
+    padding: 16px 14px 18px;
+  }
+  .modal-nav {
+    padding: 6px 8px;
+  }
+}
+
+
+/* ==== フッター ==== */
+footer{
+  text-align:center;
+  color: color-mix(in oklab, var(--taupe) 70%, black);
+  padding:38px 20px 56px;
+}

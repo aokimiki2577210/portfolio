@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio | AOKI MIKI</title>
+  <link rel="stylesheet" href="style.css" />
+  
+  <!-- GSAP本体 -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <!-- ScrollTriggerプラグイン（スクロール連動用） -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+  <!-- deferでHTML読んだ後に動かす -->
+  <script src="main.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+  <div id="bg-layer">  <!-- ← 背景制御用の層 -->
+      <div class="bg-current"></div>
+    <div class="bg-next"></div>
+  <svg id="bg-waves" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path d="M0,160 C480,240 960,80 1440,160 L1440,320 L0,320 Z"></path>
+  </svg></div>
+  <div id="content">
+  <!--  ナビゲーションバー -->
+  <div class="nav-wrap" id="navWrap">
+    <nav>
+      <a class="brand" href="#home">Home</a>
+      <div class="nav-list" role="navigation" aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#contact" class="contact-pill">Contact</a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ホーム -->
+  <header class="hero halo" id="home">
+    <div class="hero-container">
+      <div class="hero-logo">
+        <img src="image/logo.png"/>
+      </div>
+
+      <div class="hero-copy">
+        <p class="line line-1">授業で学んだプログラミング技術を基礎に、</p>
+        <p class="line line-2">デザインを組み合わせて。</p>
+      </div>
+    </div>
+    
+  </header>
+
+  <main>
+
+    <!-- アバウト -->
+<section class="reveal-section" id="about">
+  <h2 class="section-title">About</h2>
+
+  <div class="about-card">
+    <p class="about-name">Aoki Miki / 青木美貴</p>
+    <p class="about-row">1994年生まれ　栃木県出身</p>
+
+    <p class="about-row">
+      高校を卒業後、地元の企業に就職。<br>
+      スキルアップのため仕事を辞め、</p>
+    <p class="about-row">
+      2025年に宇都宮情報ITクリエイター校に入学しました。
+    </p>
+
+    <p class="about-row">
+      授業で学んだプログラミング技術を基礎に、<br>
+      日々勉強に取り組んでいます。
+    </p>
+  </div>
+</section>
+<br><br>
+
+    <!-- スキル -->
+    <section class="reveal-section" id="skills">
+      <h2 class="section-title">Skill</h2>
+
+      <div class="skill-container">
+
+        <!-- HTML -->
+        <div class="skill" data-percent="80">
+          <svg class="circle" viewBox="0 0 120 120" aria-label="HTML 80%">
+            <circle class="bg" cx="60" cy="60" r="54" />
+            <circle class="progress" cx="60" cy="60" r="54" />
+            <text class="percent-text" x="60" y="66" text-anchor="middle">80%</text>
+          </svg>
+          <p class="skill-name">HTML</p>
+          <ul class="skill-notes">
+            <li>HPの作成</li>
+            <li>DjangoやFlaskに合わせた記法</li>
+          </ul>
+        </div>
+
+        <!-- CSS -->
+        <div class="skill" data-percent="60">
+          <svg class="circle" viewBox="0 0 120 120" aria-label="CSS 60%">
+            <circle class="bg" cx="60" cy="60" r="54" />
+            <circle class="progress" cx="60" cy="60" r="54" />
+            <text class="percent-text" x="60" y="66" text-anchor="middle">60%</text>
+          </svg>
+          <p class="skill-name">CSS</p>
+          <ul class="skill-notes">
+            <li>レスポンシブ対応</li>
+            <li>アニメーション</li>
+          </ul>
+        </div>
+
+        <!-- JavaScript -->
+        <div class="skill" data-percent="20">
+          <svg class="circle" viewBox="0 0 120 120" aria-label="JavaScript 20%">
+            <circle class="bg" cx="60" cy="60" r="54" />
+            <circle class="progress" cx="60" cy="60" r="54" />
+            <text class="percent-text" x="60" y="66" text-anchor="middle">20%</text>
+          </svg>
+          <p class="skill-name">JavaScript</p>
+          <ul class="skill-notes">
+            <li>スクロール効果等簡単な動き</li>
+          </ul>
+        </div>
+
+        <!-- Python -->
+        <div class="skill" data-percent="60">
+          <svg class="circle" viewBox="0 0 120 120" aria-label="Python 60%">
+            <circle class="bg" cx="60" cy="60" r="54" />
+            <circle class="progress" cx="60" cy="60" r="54" />
+            <text class="percent-text" x="60" y="66" text-anchor="middle">60%</text>
+          </svg>
+          <p class="skill-name">Python</p>
+          <ul class="skill-notes">
+            <li>DjangoやFlaskでWebアプリの開発</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+<br>
+    <!-- 資格 -->
+    <section class="reveal-section" id="certs">
+      <div class="cert-inner">
+
+        <div class="cert-grid">
+          <!-- FEカード -->
+          <article class="cert-card reveal hidden" id="cert-fe">
+            <header class="cert-head">
+              <div class="cert-badge">certification</div>
+              <h3>基本情報技術者（FE）</h3>
+              <p class="issuer">IPA</p>
+            </header>
+            <ul class="meta">
+              <li>
+                <span>取得日</span>
+                <time datetime="2025-11-01">2025年11月</time>
+              </li>
+            </ul>
+          </article>
+
+          <!-- AWSカード -->
+          <article class="cert-card reveal hidden" id="cert-aws">
+            <header class="cert-head">
+              <div class="cert-badge">certification</div>
+              <h3>AWS Certified Cloud Practitioner</h3>
+              <p class="issuer">Amazon Web Services</p>
+            </header>
+            <ul class="meta">
+              <li>
+                <span>取得日</span>
+                <time datetime="2025-11-01">2025年11月</time>
+              </li>
+            </ul>
+          </article>
+
+
+          <article class="cert-card reveal hidden" id="cert-aws">
+            <header class="cert-head">
+              <div class="cert-badge">certification</div>
+              <h3>AWS Certified AI Practitioner</h3>
+              <p class="issuer">Amazon Web Services</p>
+            </header>
+            <ul class="meta">
+              <li>
+                <span>取得日</span>
+                <time datetime="2025-11-01">2025年11月</time>
+              </li>
+            </ul>
+          </article>
+
+
+  
+        </div><!-- /.cert-grid -->
+
+      </div><!-- /.cert-inner -->
+    </section>
+<br><br><br>
+    <!-- ポートフォリオ -->
+<section class="reveal-section works" id="portfolio">
+  <h2 class="section-title">Portfolio</h2>
+  <div class="grid">
+
+    <!-- ① 自己紹介サイト（例：公開URLあり）-->
+    <div
+      class="card"
+      data-type="link"
+      data-title="自己紹介サイト"
+      data-url="http://minmin0328.stars.ne.jp/"
+    >
+      <img src="image/html.png" alt="作品：自己紹介サイト" />
+      <h3>作成課題</h3>
+      <p>自己紹介サイト</p>
+    </div>
+
+    <!-- ② 対話型チャットボット（例：URLなし → 画像ギャラリー）-->
+    <div
+      class="card"
+      data-type="gallery"
+      data-title="対話型チャットボット"
+      data-images="image/tarot_01.png|image/tarot_02.png|image/tarot_03.png|image/tarot_04.png|image/tarot_05.png|image/tarot_06.png|image/tarot_07.png"
+    >
+      <img src="image/tarot.png" alt="作品：対話型チャットボット" />
+      <h3>作成課題</h3>
+      <p>対話型チャットボット</p>
+    </div>
+
+    <!-- ③ Flaskカレンダーアプリ（例）-->
+    <div
+      class="card"
+      data-type="gallery"
+      data-title="Flaskカレンダーアプリ"
+      data-images="image/calendar_01.png|image/calendar_02.png|image/calendar_03.png"
+    >
+      <img src="image/calendar.png" alt="作品：Flaskカレンダーアプリ" />
+      <h3>作成課題</h3>
+      <p>Flaskを使用したカレンダーアプリ</p>
+    </div>
+
+    <!-- ④ BookLINK：URLありの例 -->
+    <div
+      class="card"
+      data-type="link"
+      data-title="BookLINK"
+      data-url="https://aokimiki2577210.pythonanywhere.com/"
+    >
+      <img src="image/booklink.png" alt="作品：BookLINK" />
+      <h3>作成課題</h3>
+      <p>djangoを使用した読書レビュー共有サイト</p>
+    </div>
+
+    <!-- ⑤ 気分書房：Boltで作ったツール、画像ギャラリーの例 -->
+    <div
+      class="card"
+      data-type="link"
+      data-title="気分書房"
+      data-url="https://mood-based-book-reco-o546.bolt.host/"
+    >
+      <img src="image/kibun.png" alt="作品：気分書房" />
+      <h3>自主制作</h3>
+      <p>Boltを使用したバイブコーディング</p><p>本のレコメンドツール</p>
+    </div>
+
+  </div>
+</section>
+
+<br><br><br>
+    <!-- コンタクト -->
+    <section class="reveal-section" id="contact">
+      <h2 class="section-title">Contact</h2>
+      <p class="section-desc">ご連絡はこちらからお願いします。</p>
+      <p class="center">
+        <a class="btn" href="mailto:your.name@example.com">メールで問い合わせる</a>
+      </p>
+    </section>
+
+  <!-- Portfolio 詳細モーダル -->
+  <div class="portfolio-modal-overlay" id="portfolioModal" aria-hidden="true">
+    <div class="portfolio-modal" role="dialog" aria-modal="true">
+      <button class="modal-close" type="button" aria-label="閉じる">×</button>
+
+      <p class="modal-title" id="modalTitle"></p>
+
+      <div class="modal-img-wrap">
+        <button class="modal-nav prev" type="button" aria-label="前の画像">‹</button>
+        <img id="modalImage" src="" alt="" />
+        <button class="modal-nav next" type="button" aria-label="次の画像">›</button>
+      </div>
+
+      <p class="modal-count" id="modalCount"></p>
+    </div>
+  </div>
+
+
+
+
+  </main>
+
+  <footer>
+    2025 AOKI MIKI
+  </footer>
+    </div>
+</body>
